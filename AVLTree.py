@@ -1,8 +1,8 @@
-# username - complete info
-# id1      - complete info
-# name1    - complete info
-# id2      - complete info
-# name2    - complete info
+# username - MichaelRonin
+# id1      - 218159242
+# name1    - Michael Ronin
+# id2      - 218501138
+# name2    - Eyal Ostfeld
 
 
 """A class representing a node in an AVL tree"""
