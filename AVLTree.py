@@ -212,13 +212,13 @@ class AVLTree(object):
         @rtype: int
         @returns: number of rotations performed
         """
-        rotations = 0
+        counter = 0
         while node is not None:
             old_height = node.height
             old_bf = node.balance_factor
 
             # Update height and size
-            self._update_height_and_size(node)
+            height_changed = self._update_height_and_size(node)
 
             # Update balance factor
             new_bf = self._calculate_balance_factor(node)
@@ -233,10 +233,14 @@ class AVLTree(object):
 
             # Check if rebalancing is needed
             if abs(new_bf) == 2:
-                rotations += self._rotate(node, new_bf)
+                rotations = self._rotate(node, new_bf)
+                counter += rotations
                 # No need to continue after rotation if height hasn't changed
                 if node.height == old_height:
                     break
+            else:
+                # Only count height changes if no rotations occurred
+                counter += height_changed
 
             # If height hasn't changed, we can stop updating upwards
             if node.height == old_height:
@@ -244,7 +248,7 @@ class AVLTree(object):
 
             node = node.parent
 
-        return rotations
+        return counter
 
     def _update_height_and_size(self, node):
         """
@@ -252,9 +256,13 @@ class AVLTree(object):
 
         @type node: AVLNode
         @param node: node to update
+        @rtype: int
+        @returns: 1 if the height has changed, 0 otherwise
         """
         if node is None:
-            return
+            return 0
+
+        old_height = node.height
 
         left_height = node.left.height if node.left and node.left.is_real_node() else -1
         right_height = node.right.height if node.right and node.right.is_real_node() else -1
@@ -263,6 +271,8 @@ class AVLTree(object):
         left_size = node.left.size if node.left and node.left.is_real_node() else 0
         right_size = node.right.size if node.right and node.right.is_real_node() else 0
         node.size = left_size + right_size + 1
+
+        return 1 if node.height != old_height else 0
 
     def _calculate_balance_factor(self, node):
         """
@@ -578,14 +588,14 @@ class AVLTree(object):
         @rtype: int
         @returns: number of rotations performed
         """
-        rotations = 0
+        counter = 0
 
         while node is not None:
             old_height = node.height
             old_bf = node.balance_factor
 
             # Update height and size
-            self._update_height_and_size(node)
+            height_changed = self._update_height_and_size(node)
 
             # Calculate new balance factor
             new_bf = self._calculate_balance_factor(node)
@@ -600,7 +610,11 @@ class AVLTree(object):
 
             # Check balance factor for rotation
             if abs(new_bf) == 2:
-                rotations += self._rotate(node, new_bf)
+                rotations = self._rotate(node, new_bf)
+                counter += rotations
+            else:
+                # Only count height changes if no rotations occurred
+                counter += height_changed
 
             # If height hasn't changed, we can stop updating upwards
             if node.height == old_height:
@@ -608,7 +622,7 @@ class AVLTree(object):
 
             node = node.parent
 
-        return rotations
+        return counter
 
     def _find_min(self, node):
         """
