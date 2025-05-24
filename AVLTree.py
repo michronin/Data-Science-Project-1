@@ -1,8 +1,8 @@
-#username - MichaelRonin
-#id1      - 218159542
-#name1    - Michael Ronin
-#id2      - 218501138
-#name2    - Eyal Ostfeld
+# username - MichaelRonin
+# id1      - 218159542
+# name1    - Michael Ronin
+# id2      - 218501138
+# name2    - Eyal Ostfeld
 
 class AVLNode(object):
     """
@@ -61,7 +61,7 @@ class AVLTree(object):
         self.root = None
         self.max_node = None
         self.zero_bf_count = 0  # Number of nodes with balance factor 0
-        self.total_nodes = 0    # Total number of nodes in the tree
+        self.total_nodes = 0  # Total number of nodes in the tree
 
     def search(self, key):
         """
@@ -132,16 +132,10 @@ class AVLTree(object):
             self.total_nodes = 1
             return 0
 
-        # Check if key already exists
-        existing_node = self.search(key)
-        if existing_node is not None:
-            existing_node.value = val
-            return 0
-
         # Find starting point for insertion search
         search_loc = self.root
         if start == "max" and self.max_node is not None:
-            search_loc = self._go_up(self.max_node, abs(self.max_node.key - key) + 1)
+            search_loc = self._go_up(self.max_node, self.max_node.key - key + 1)
 
         # Find insertion location
         add_loc = self._search_recursive(search_loc, key)
@@ -197,6 +191,9 @@ class AVLTree(object):
         """
         if node is None:
             return self.root
+
+        if amount_of_nodes <= 0:
+            return node
 
         if node.size >= amount_of_nodes:
             return node
