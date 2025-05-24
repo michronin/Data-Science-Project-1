@@ -135,7 +135,7 @@ class AVLTree(object):
         # Find starting point for insertion search
         search_loc = self.root
         if start == "max" and self.max_node is not None:
-            search_loc = self._go_up(self.max_node, self.max_node.key - key + 1)
+            search_loc = self._go_up(self.max_node, key)
 
         # Find insertion location
         add_loc = self._search_recursive(search_loc, key)
@@ -178,7 +178,7 @@ class AVLTree(object):
         # Update heights and perform rotations
         return self._update_after_insert(node.parent)
 
-    def _go_up(self, node, amount_of_nodes):
+    def _go_up(self, node, key):
         """
         Helper method to find appropriate ancestor node for insertion
 
@@ -192,14 +192,16 @@ class AVLTree(object):
         if node is None:
             return self.root
 
-        if amount_of_nodes <= 0:
-            return node
 
-        if node.size >= amount_of_nodes:
-            return node
+
 
         if node.parent is not None:
-            return self._go_up(node.parent, amount_of_nodes)
+            if node.parent.key < node.key and node.parent.key < key:
+                return node
+            if node.parent.key > node.key and node.parent.key > key:
+                return node
+
+            return self._go_up(node.parent, key)
 
         return self.root
 
