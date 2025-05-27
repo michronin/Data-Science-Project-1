@@ -21,7 +21,6 @@ class AVLNode(object):
         self.right = None
         self.parent = None
         self.height = -1
-        self.size = 0
         self.balance_factor = 0  # Balance factor = left.height - right.height
 
     def is_real_node(self):
@@ -124,7 +123,6 @@ class AVLTree(object):
             node.left = AVLNode.create_virtual_node(node)
             node.right = AVLNode.create_virtual_node(node)
             node.height = 0
-            node.size = 1
             node.balance_factor = 0
             self.root = node
             self.max_node = node
@@ -145,7 +143,6 @@ class AVLTree(object):
         node.left = AVLNode.create_virtual_node(node)
         node.right = AVLNode.create_virtual_node(node)
         node.height = 0
-        node.size = 1
         node.balance_factor = 0
 
         # Connect to parent
@@ -193,15 +190,13 @@ class AVLTree(object):
             return self.root
 
 
+        tmp = node
+        while tmp.parent is not None:
+            if tmp.parent.key < tmp.key and tmp.parent.key < key:
+                return tmp
+            tmp = tmp.parent
 
 
-        if node.parent is not None:
-            if node.parent.key < node.key and node.parent.key < key:
-                return node
-            if node.parent.key > node.key and node.parent.key > key:
-                return node
-
-            return self._go_up(node.parent, key)
 
         return self.root
 
@@ -270,9 +265,7 @@ class AVLTree(object):
         right_height = node.right.height if node.right and node.right.is_real_node() else -1
         node.height = max(left_height, right_height) + 1
 
-        left_size = node.left.size if node.left and node.left.is_real_node() else 0
-        right_size = node.right.size if node.right and node.right.is_real_node() else 0
-        node.size = left_size + right_size + 1
+
 
         return 1 if node.height != old_height else 0
 
@@ -350,8 +343,7 @@ class AVLTree(object):
         new_root.parent = node.parent
         node.parent = new_root
 
-        if node.left:
-            node.left.parent = node
+
 
         # Update parent pointers
         if new_root.parent:
@@ -405,8 +397,6 @@ class AVLTree(object):
         new_root.parent = node.parent
         node.parent = new_root
 
-        if node.right:
-            node.right.parent = node
 
         # Update parent pointers
         if new_root.parent:
