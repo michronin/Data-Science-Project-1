@@ -92,16 +92,15 @@ class AVLTree(object):
         @rtype: AVLNode
         @returns: found node or None
         """
-        if node is None or not node.is_real_node():
-            return node
-
-        if node.key == key:
-            return node
-
-        if key < node.key:
-            return self._search_recursive(node.left, key)
-
-        return self._search_recursive(node.right, key)
+        tmp = node
+        while tmp is not None and tmp.is_real_node():
+            if tmp.key == key:
+                return tmp
+            if key < tmp.key:
+                tmp = tmp.left
+            else:
+                tmp = tmp.right
+        return tmp
 
     def insert(self, key, val, start="root"):
         """
@@ -214,13 +213,12 @@ class AVLTree(object):
             old_height = node.height
             old_bf = node.balance_factor
 
-            # Update height and size
-            height_changed = self._update_height_and_size(node)
 
-            # Update balance factor
-            new_bf = self._calculate_balance_factor(node)
+            left_height = node.left.height if node.left and node.left.is_real_node() else -1
+            right_height = node.right.height if node.right and node.right.is_real_node() else -1
+            new_bf = left_height - right_height
 
-            # Update zero_bf_count if balance factor changes to/from 0
+            # Update zero_bf_count
             if old_bf == 0 and new_bf != 0:
                 self.zero_bf_count -= 1
             elif old_bf != 0 and new_bf == 0:
@@ -235,9 +233,11 @@ class AVLTree(object):
                 # No need to continue after rotation if height hasn't changed
                 if node.height == old_height:
                     break
-            else:
-                # Only count height changes if no rotations occurred
-                counter += height_changed
+
+            elif new_bf != 0:
+                node.height += 1
+                counter += 1
+
 
             # If height hasn't changed, we can stop updating upwards
             if node.height == old_height:
@@ -363,13 +363,14 @@ class AVLTree(object):
         new_root.balance_factor = self._calculate_balance_factor(new_root)
 
         # Update zero_bf_count
-        if old_node_bf == 0:
+        if old_node_bf == 0 and node.balance_factor != 0:
             self.zero_bf_count -= 1
-        if old_left_bf == 0:
-            self.zero_bf_count -= 1
-        if node.balance_factor == 0:
+        elif old_node_bf != 0 and node.balance_factor == 0:
             self.zero_bf_count += 1
-        if new_root.balance_factor == 0:
+
+        if old_left_bf == 0 and new_root.balance_factor != 0:
+            self.zero_bf_count -= 1
+        elif old_left_bf != 0 and new_root.balance_factor == 0:
             self.zero_bf_count += 1
 
     def _rotate_left(self, node):
