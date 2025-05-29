@@ -1,8 +1,8 @@
 # username - EyalOstfeld1
-# id1      - 218159542
-# name1    - Michael Ronin
-# id2      - 218501138
-# name2    - Eyal Ostfeld
+# id1      - 218501138
+# name1    - Eyal Ostfeld
+# id2      - 218159542
+# name2    - Michael Ronin
 
 class AVLNode(object):
     """
